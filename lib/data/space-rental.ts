@@ -137,8 +137,12 @@ export const spaceRentalContent = {
     title: "租借價格",
     description:
       "以下為正式租借價格（自 2026/11/01 起適用）。依活動性質提供不同方案，歡迎選擇最符合需求的租借方式。",
+    weekdayRateLabel: "平日（週一至週四）",
     holidayRateLabel: "假日（週五、週六、週日及國定假日）",
+    minimumRentalLabel: "最低租借 2 小時",
     timeSlotsTitle: "租借時段",
+    timeSlotsDescription:
+      "以下時段僅供時間安排參考，費用一律依小時計費。",
     timeSlots: [
       { id: "a", label: "A 時段", time: "10:00－14:00" },
       { id: "b", label: "B 時段", time: "14:00－18:00" },
@@ -150,25 +154,26 @@ export const spaceRentalContent = {
         id: "cultural-non-fee",
         title: "藝文團體（非場地收費活動）",
         audience: "學生、排練",
-        weekday: { slot: 600, full: 1700, hourly: 200 },
-        holiday: { slot: 700, full: 2000, hourly: 250 },
+        qualificationNote:
+          "需提供藝文團體證明，以及排練或演出相關企劃證明。",
+        weekdayHourly: 200,
+        holidayHourly: 250,
       },
       {
         id: "cultural-fee",
-        title: "藝文團體（場地收費活動）",
-        audience: "工作坊、講座、收費課程",
-        weekday: { slot: 700, full: 2000, hourly: 250 },
-        holiday: { slot: 800, full: 2300, hourly: 300 },
+        title: "個人練舞、藝文團體（場地收費活動）",
+        audience: "工作坊、講座、收費課程、個人練舞、私人活動",
+        weekdayHourly: 250,
+        holidayHourly: 300,
       },
       {
         id: "corporate",
         title: "公司行號",
         audience: "教育訓練、會議、品牌活動",
-        weekday: { slot: 1300, full: 3600, hourly: 350 },
-        holiday: { slot: 2000, full: 4500, hourly: 550 },
+        weekdayHourly: 350,
+        holidayHourly: 550,
       },
     ],
-    hourlyPricingLabel: "小時計費（最低租借 2 小時）",
     promoNotice: {
       title: "🎉 試營運優惠",
       description:
@@ -215,7 +220,7 @@ export const spaceRentalContent = {
         icon: "check" as const,
       },
       {
-        text: "非 A／B／C 固定時段租借，依小時計費。",
+        text: "費用一律依小時計費；A／B／C 時段僅供時間安排參考。",
         icon: "check" as const,
       },
       {
