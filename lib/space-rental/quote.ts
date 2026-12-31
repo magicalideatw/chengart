@@ -50,8 +50,8 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):(00|30)$/;
 const ANY_MINUTE_TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-export const SPACE_RENTAL_PERIODS = ["pm", "am"] as const;
-export const SPACE_RENTAL_HOURS_12 = [
+export const SPACE_RENTAL_HOURS_24 = [
+  "00",
   "01",
   "02",
   "03",
@@ -64,16 +64,25 @@ export const SPACE_RENTAL_HOURS_12 = [
   "10",
   "11",
   "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20",
+  "21",
+  "22",
+  "23",
 ] as const;
 export const SPACE_RENTAL_MINUTES = ["00", "30"] as const;
 
-export type SpaceRentalPeriod = (typeof SPACE_RENTAL_PERIODS)[number];
-export type SpaceRentalHour12 = (typeof SPACE_RENTAL_HOURS_12)[number];
+export type SpaceRentalHour24 = (typeof SPACE_RENTAL_HOURS_24)[number];
 export type SpaceRentalMinute = (typeof SPACE_RENTAL_MINUTES)[number];
 
 export type SpaceRentalClockParts = {
-  period: SpaceRentalPeriod;
-  hour12: SpaceRentalHour12;
+  hour24: SpaceRentalHour24;
   minute: SpaceRentalMinute;
 };
 
@@ -147,20 +156,10 @@ export function getSpaceRentalPlan(planId: string) {
 }
 
 export function toSpaceRentalTime24(
-  period: SpaceRentalPeriod,
-  hour12: SpaceRentalHour12,
+  hour24: SpaceRentalHour24,
   minute: SpaceRentalMinute,
 ): string {
-  const hourNumber = Number(hour12);
-  let hour24 = hourNumber;
-
-  if (period === "am") {
-    hour24 = hourNumber === 12 ? 0 : hourNumber;
-  } else {
-    hour24 = hourNumber === 12 ? 12 : hourNumber + 12;
-  }
-
-  return `${pad(hour24)}:${minute}`;
+  return `${hour24}:${minute}`;
 }
 
 export function fromSpaceRentalTime24(
@@ -171,13 +170,9 @@ export function fromSpaceRentalTime24(
   }
 
   const [hourText, minuteText] = time.split(":");
-  const hour24 = Number(hourText);
-  const period: SpaceRentalPeriod = hour24 < 12 ? "am" : "pm";
-  const hour12Number = hour24 % 12 === 0 ? 12 : hour24 % 12;
 
   return {
-    period,
-    hour12: pad(hour12Number) as SpaceRentalHour12,
+    hour24: hourText as SpaceRentalHour24,
     minute: minuteText as SpaceRentalMinute,
   };
 }
