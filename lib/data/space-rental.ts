@@ -135,10 +135,17 @@ export const spaceRentalContent = {
   pricing: {
     label: "Pricing",
     title: "租借價格",
-    description:
-      "以下為正式租借價格（自 2026/11/01 起適用）。依活動性質提供不同方案，歡迎選擇最符合需求的租借方式。",
+    description: "三種租借方案皆適用下列計費方式，最低租借 2 小時。",
     weekdayRateLabel: "平日（週一至週四）",
-    holidayRateLabel: "假日（週五、週六、週日及國定假日）",
+    holidayRateLabel: "假日（週五至日及國定假日）",
+    regularPriceLabel: "一般租借價格",
+    advancePriceLabel: "提前48小時預約優惠",
+    savingsLabel: "每小時省",
+    advanceConditionNote: [
+      "凡於租借開始時間前 48 小時完成預約及付款，即可享提前預約優惠價格。",
+      "未滿 48 小時之預約，依一般租借價格計費。",
+      "臨時及當日租借須視場地與人力安排狀況受理。",
+    ],
     minimumRentalLabel: "最低租借 2 小時",
     timeSlotsTitle: "租借時段",
     timeSlotsDescription:
@@ -154,36 +161,49 @@ export const spaceRentalContent = {
         id: "cultural-non-fee",
         title: "藝文團體（非場地收費活動）",
         audience: "學生、排練",
-        qualificationNote:
-          "需提供藝文團體證明，以及排練或演出相關企劃證明。",
-        weekdayHourly: 200,
-        holidayHourly: 250,
+        qualificationNote: [
+          "本方案限非收費性質之藝文排練、創作及演出籌備使用。",
+          "申請者須依劇團要求提供藝文團體證明、排練節目說明、演出企劃書或其他相關佐證資料，以供資格審核。",
+          "若未能提供相關證明，或實際使用用途不符本方案資格，將依其他適用租借方案計費。",
+        ],
+        weekdayHourly: 300,
+        holidayHourly: 350,
+        weekdayAdvanceHourly: 200,
+        holidayAdvanceHourly: 250,
       },
       {
         id: "cultural-fee",
         title: "個人練舞、藝文團體（場地收費活動）",
         audience: "工作坊、講座、收費課程、個人練舞、私人活動",
-        weekdayHourly: 250,
-        holidayHourly: 300,
+        weekdayHourly: 350,
+        holidayHourly: 400,
+        weekdayAdvanceHourly: 250,
+        holidayAdvanceHourly: 300,
       },
       {
         id: "corporate",
         title: "公司行號",
         audience: "教育訓練、會議、品牌活動",
-        weekdayHourly: 350,
-        holidayHourly: 550,
+        weekdayHourly: 450,
+        holidayHourly: 650,
+        weekdayAdvanceHourly: 350,
+        holidayAdvanceHourly: 550,
       },
     ],
     promoNotice: {
-      title: "🎉 試營運優惠",
+      title: "專案優惠",
       description:
-        "2026/10/31（含）以前適用試營運優惠價格；自 2026/11/01 起改為上表正式價格。長期租借、固定開課或包場合作，歡迎聯繫洽詢專案優惠。",
+        "長期租借、固定開課或包場合作，歡迎聯繫洽詢專案優惠。",
     },
     rentalNotice: {
       title: "📌 租借說明",
       items: [
         "小時計費最低租借 2 小時。",
         "不足 1 小時以 1 小時計算。",
+        "凡於租借開始時間前 48 小時完成預約及付款，即可享提前預約優惠價格。",
+        "未滿 48 小時之預約，依一般租借價格計費。",
+        "臨時及當日租借須視場地與人力安排狀況受理，行事曆顯示空檔不代表可立即租借。",
+        "所有租借皆須完成付款並收到確認通知後，方視為預約成立。",
         "小時計費須依當日場地空檔安排。",
         "實際可租借時段請以 Google 行事曆及工作人員確認為準。",
       ],
@@ -239,6 +259,22 @@ export const spaceRentalContent = {
         text: "實際可租借時段請以 Google 行事曆及工作人員確認為準。",
         icon: "info" as const,
       },
+      {
+        text: "凡於租借開始時間前 48 小時完成預約及付款，即可享提前預約優惠價格。",
+        icon: "check" as const,
+      },
+      {
+        text: "未滿 48 小時之預約，依一般租借價格計費。",
+        icon: "check" as const,
+      },
+      {
+        text: "臨時及當日租借須視場地與人力安排狀況受理，行事曆顯示空檔不代表可立即租借。",
+        icon: "info" as const,
+      },
+      {
+        text: "所有租借皆須完成付款並收到確認通知後，方視為預約成立。",
+        icon: "info" as const,
+      },
     ],
   },
   inquiry: {
@@ -255,15 +291,16 @@ export const spaceRentalContent = {
       description:
         "我們將盡快確認場地檔期，並以 Email 或電話與您聯繫，謝謝您的預約。",
     },
-    timeSlotOptions: [
-      { value: "a" as const, label: "A 時段（10:00–14:00）" },
-      { value: "b" as const, label: "B 時段（14:00–18:00）" },
-      { value: "c" as const, label: "C 時段（18:00–22:00）" },
-      { value: "full" as const, label: "全日（10:00–22:00）" },
-      { value: "custom" as const, label: "自訂時段" },
-    ],
-    customTimeSlotLabel: "自訂租借時間",
-    customTimeSlotPlaceholder: "例如：14:00–16:00",
+    planLabel: "租借類別",
+    planPlaceholder: "請選擇租借類別",
+    startTimeLabel: "開始時間",
+    endTimeLabel: "結束時間",
+    openingHoursHint: "最低租借2小時，實際可租借時段須視場地及人力安排而定。",
+    estimateTitle: "費用試算",
+    estimateDisclaimer:
+      "此金額為預估費用，實際費用及優惠資格以工作人員確認檔期、租借類別及付款時間後為準。送出申請不代表預約成立。",
+    advancePaymentNote:
+      "提前預約優惠須於租借開始前 48 小時完成預約及付款才正式生效。若付款時已未滿 48 小時，則依一般租借價格重新確認費用。",
   },
   footerCta: {
     title: "想了解更多場地資訊？",

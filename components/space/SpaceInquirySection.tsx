@@ -1,10 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { submitSpaceRentalInquiry } from "@/lib/actions/space-rental";
 import { spaceRentalContent } from "@/lib/data/space-rental";
-import type { SpaceRentalTimeSlotOption } from "@/lib/validation/space-rental-schema";
+import {
+  formatNtDollar,
+  getTaipeiCurrentTime,
+  getTaipeiTodayIso,
+  quoteSpaceRental,
+  type SpaceRentalPlanId,
+} from "@/lib/space-rental/quote";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
@@ -19,31 +25,63 @@ export function SpaceInquirySection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [planId, setPlanId] = useState<SpaceRentalPlanId | "">("");
   const [rentalDate, setRentalDate] = useState("");
-  const [timeSlotOption, setTimeSlotOption] = useState<
-    SpaceRentalTimeSlotOption | ""
-  >("");
-  const [customRentalTime, setCustomRentalTime] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
   const [purpose, setPurpose] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [now, setNow] = useState(() => new Date());
 
-  const { inquiry, footerCta } = spaceRentalContent;
+  const { inquiry, footerCta, pricing } = spaceRentalContent;
+  const selectedPlan = pricing.plans.find((plan) => plan.id === planId);
+  const todayIso = getTaipeiTodayIso(now);
+  const currentTime = getTaipeiCurrentTime(now);
+  const startTimeMin = rentalDate === todayIso ? currentTime : undefined;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 30_000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const quoteResult = useMemo(() => {
+    if (!planId || !rentalDate || !startTime || !endTime) {
+      return null;
+    }
+
+    return quoteSpaceRental({
+      planId,
+      rentalDate,
+      startTime,
+      endTime,
+      now,
+    });
+  }, [planId, rentalDate, startTime, endTime, now]);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSuccess(false);
 
+    if (!planId) {
+      setError("請選擇租借類別");
+      return;
+    }
+
     startTransition(async () => {
       const result = await submitSpaceRentalInquiry({
         name,
         email,
         phone,
+        planId,
         rentalDate,
-        timeSlotOption: timeSlotOption as SpaceRentalTimeSlotOption,
-        customRentalTime: customRentalTime || undefined,
+        startTime,
+        endTime,
         purpose,
         note,
       });
@@ -57,9 +95,10 @@ export function SpaceInquirySection() {
       setName("");
       setEmail("");
       setPhone("");
+      setPlanId("");
       setRentalDate("");
-      setTimeSlotOption("");
-      setCustomRentalTime("");
+      setStartTime("");
+      setEndTime("");
       setPurpose("");
       setNote("");
     });
@@ -131,6 +170,7 @@ export function SpaceInquirySection() {
                   <input
                     type="date"
                     value={rentalDate}
+                    min={todayIso}
                     onChange={(event) => setRentalDate(event.target.value)}
                     className={inputClass}
                     required
@@ -139,49 +179,68 @@ export function SpaceInquirySection() {
 
                 <div className="sm:col-span-2">
                   <label className="text-sm font-medium text-foreground">
-                    租借時段 <span className="text-gold">*</span>
+                    {inquiry.planLabel} <span className="text-gold">*</span>
                   </label>
                   <select
-                    value={timeSlotOption}
-                    onChange={(event) => {
-                      const value = event.target.value as
-                        | SpaceRentalTimeSlotOption
-                        | "";
-                      setTimeSlotOption(value);
-                      if (value !== "custom") {
-                        setCustomRentalTime("");
-                      }
-                    }}
+                    value={planId}
+                    onChange={(event) =>
+                      setPlanId(event.target.value as SpaceRentalPlanId | "")
+                    }
                     className={inputClass}
                     required
                   >
                     <option value="" disabled>
-                      請選擇租借時段
+                      {inquiry.planPlaceholder}
                     </option>
-                    {inquiry.timeSlotOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
+                    {pricing.plans.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.title}
                       </option>
                     ))}
                   </select>
+                  {selectedPlan &&
+                  "qualificationNote" in selectedPlan &&
+                  selectedPlan.qualificationNote ? (
+                    <div className="mt-3 space-y-2 rounded-xl border border-gold/30 bg-gold-soft px-4 py-3 text-sm leading-relaxed text-muted">
+                      {selectedPlan.qualificationNote.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
 
-                {timeSlotOption === "custom" ? (
-                  <div className="sm:col-span-2">
-                    <label className="text-sm font-medium text-foreground">
-                      {inquiry.customTimeSlotLabel}{" "}
-                      <span className="text-gold">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={customRentalTime}
-                      onChange={(event) => setCustomRentalTime(event.target.value)}
-                      placeholder={inquiry.customTimeSlotPlaceholder}
-                      className={inputClass}
-                      required
-                    />
-                  </div>
-                ) : null}
+                <div>
+                  <label className="text-sm font-medium text-foreground">
+                    {inquiry.startTimeLabel} <span className="text-gold">*</span>
+                  </label>
+                  <input
+                    type="time"
+                    value={startTime}
+                    min={startTimeMin}
+                    step={1800}
+                    onChange={(event) => setStartTime(event.target.value)}
+                    className={inputClass}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-foreground">
+                    {inquiry.endTimeLabel} <span className="text-gold">*</span>
+                  </label>
+                  <input
+                    type="time"
+                    value={endTime}
+                    step={1800}
+                    onChange={(event) => setEndTime(event.target.value)}
+                    className={inputClass}
+                    required
+                  />
+                </div>
+
+                <p className="sm:col-span-2 text-xs leading-relaxed text-muted">
+                  {inquiry.openingHoursHint}
+                </p>
 
                 <div className="sm:col-span-2">
                   <label className="text-sm font-medium text-foreground">
@@ -208,6 +267,62 @@ export function SpaceInquirySection() {
                     className={`${inputClass} resize-y`}
                   />
                 </div>
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-gold/30 bg-gold-soft px-5 py-4 sm:px-6 sm:py-5">
+                <p className="text-sm font-semibold text-foreground">
+                  {inquiry.estimateTitle}
+                </p>
+                {quoteResult?.ok ? (
+                  <dl className="mt-4 space-y-2 text-sm text-muted">
+                    <div className="flex items-start justify-between gap-4">
+                      <dt>租借時數</dt>
+                      <dd className="text-right font-medium text-foreground">
+                        {quoteResult.quote.billedHours} 小時
+                      </dd>
+                    </div>
+                    <div className="flex items-start justify-between gap-4">
+                      <dt>每小時費用</dt>
+                      <dd className="text-right font-medium text-foreground">
+                        {formatNtDollar(quoteResult.quote.hourlyRate)}
+                      </dd>
+                    </div>
+                    <div className="flex items-start justify-between gap-4">
+                      <dt>適用價格類型</dt>
+                      <dd className="text-right font-medium text-gold">
+                        {quoteResult.quote.priceTypeLabel}
+                      </dd>
+                    </div>
+                    {quoteResult.quote.discountAmount > 0 ? (
+                      <div className="flex items-start justify-between gap-4">
+                        <dt>優惠金額</dt>
+                        <dd className="text-right font-medium text-foreground">
+                          {formatNtDollar(quoteResult.quote.discountAmount)}
+                        </dd>
+                      </div>
+                    ) : null}
+                    <div className="flex items-end justify-between gap-4 border-t border-gold/20 pt-3">
+                      <dt className="font-medium text-foreground">
+                        預估租借總金額
+                      </dt>
+                      <dd className="font-display text-2xl font-semibold tabular-nums text-gold sm:text-3xl">
+                        {formatNtDollar(quoteResult.quote.estimatedTotal)}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                    {quoteResult && !quoteResult.ok
+                      ? quoteResult.error
+                      : "請選擇租借類別、日期與起迄時間後，系統會自動試算費用。"}
+                  </p>
+                )}
+                <p className="mt-4 text-xs leading-relaxed text-muted">
+                  {inquiry.estimateDisclaimer}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  {inquiry.advancePaymentNote}
+                </p>
               </div>
 
               {error ? (

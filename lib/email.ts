@@ -24,7 +24,13 @@ export type SpaceRentalInquiryEmailInput = {
   email: string;
   phone: string;
   rentalDate: string;
-  rentalTimeSlot: string;
+  planTitle: string;
+  startTime: string;
+  endTime: string;
+  billedHours: number;
+  hourlyRate: number;
+  priceTypeLabel: string;
+  estimatedTotal: number;
   purpose: string;
   note?: string;
   time: string;
@@ -99,7 +105,12 @@ function renderSpaceRentalInquiryHtml(
     ["Email", data.email],
     ["電話", data.phone],
     ["租借日期", data.rentalDate],
-    ["租借時段", data.rentalTimeSlot],
+    ["租借類別", data.planTitle],
+    ["開始時間", data.startTime],
+    ["結束時間", data.endTime],
+    ["計費時數", `${data.billedHours} 小時`],
+    ["適用價格", `${data.priceTypeLabel}（${formatAmount(data.hourlyRate)}／小時）`],
+    ["預估總金額", formatAmount(data.estimatedTotal)],
     ["使用用途", data.purpose],
     ["備註", data.note?.trim() || "—"],
     ["送出時間", data.time],

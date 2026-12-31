@@ -1,10 +1,9 @@
 "use server";
 
 import { sendNewSpaceRentalInquiryEmail } from "@/lib/email";
+import { quoteSpaceRental } from "@/lib/space-rental/quote";
 import {
-  resolveSpaceRentalTimeSlot,
   spaceRentalInquirySchema,
-  type SpaceRentalInquiryEmailData,
   type SpaceRentalInquiryInput,
 } from "@/lib/validation/space-rental-schema";
 
@@ -24,22 +23,34 @@ export async function submitSpaceRentalInquiry(
     };
   }
 
-  const data: SpaceRentalInquiryEmailData = {
-    ...parsed.data,
-    rentalTimeSlot: resolveSpaceRentalTimeSlot(
-      parsed.data.timeSlotOption,
-      parsed.data.customRentalTime,
-    ),
-  };
+  const quoted = quoteSpaceRental({
+    planId: parsed.data.planId,
+    rentalDate: parsed.data.rentalDate,
+    startTime: parsed.data.startTime,
+    endTime: parsed.data.endTime,
+  });
+
+  if (!quoted.ok) {
+    return {
+      success: false,
+      error: quoted.error,
+    };
+  }
 
   const sent = await sendNewSpaceRentalInquiryEmail({
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    rentalDate: data.rentalDate,
-    rentalTimeSlot: data.rentalTimeSlot,
-    purpose: data.purpose,
-    note: data.note,
+    name: parsed.data.name,
+    email: parsed.data.email,
+    phone: parsed.data.phone,
+    rentalDate: parsed.data.rentalDate,
+    planTitle: quoted.quote.planTitle,
+    startTime: quoted.quote.startTime,
+    endTime: quoted.quote.endTime,
+    billedHours: quoted.quote.billedHours,
+    hourlyRate: quoted.quote.hourlyRate,
+    priceTypeLabel: quoted.quote.priceTypeLabel,
+    estimatedTotal: quoted.quote.estimatedTotal,
+    purpose: parsed.data.purpose,
+    note: parsed.data.note,
   });
 
   if (!sent) {
