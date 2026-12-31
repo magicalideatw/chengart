@@ -1,5 +1,8 @@
 import { spaceRentalContent } from "@/lib/data/space-rental";
-import { isTaiwanNationalHoliday } from "@/lib/space-rental/taiwan-holidays";
+import {
+  getTaiwanNationalHolidayName,
+  isTaiwanNationalHoliday,
+} from "@/lib/space-rental/taiwan-holidays";
 
 export const SPACE_RENTAL_TIME_ZONE = "Asia/Taipei";
 export const SPACE_MIN_RENTAL_HOURS = 2;
@@ -122,6 +125,21 @@ export function getTaipeiWeekday(isoDate: string): number {
 export function isSpaceRentalHolidayRate(isoDate: string): boolean {
   const weekday = getTaipeiWeekday(isoDate);
   return weekday === 0 || weekday === 5 || weekday === 6 || isTaiwanNationalHoliday(isoDate);
+}
+
+export function getSpaceRentalDayTypeLabel(isoDate: string): string | null {
+  if (!DATE_PATTERN.test(isoDate)) {
+    return null;
+  }
+
+  if (!isSpaceRentalHolidayRate(isoDate)) {
+    return "平日（週一至四）";
+  }
+
+  const holidayName = getTaiwanNationalHolidayName(isoDate);
+  return holidayName
+    ? `假日（週五至日及國定假日）・${holidayName}`
+    : "假日（週五至日及國定假日）";
 }
 
 export function getSpaceRentalPlan(planId: string) {
@@ -271,9 +289,11 @@ export function quoteSpaceRental(
       priceTypeLabel: isAdvanceRate
         ? "適用提前48小時預約優惠"
         : "適用一般租借價格",
-      dayTypeLabel: isHolidayRate
-        ? "假日（週五至日及國定假日）"
-        : "平日（週一至週四）",
+      dayTypeLabel:
+        getSpaceRentalDayTypeLabel(input.rentalDate) ??
+        (isHolidayRate
+          ? "假日（週五至日及國定假日）"
+          : "平日（週一至四）"),
     },
   };
 }

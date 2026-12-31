@@ -42,6 +42,7 @@ export async function submitSpaceRentalInquiry(
     email: parsed.data.email,
     phone: parsed.data.phone,
     rentalDate: parsed.data.rentalDate,
+    dayTypeLabel: quoted.quote.dayTypeLabel,
     planTitle: quoted.quote.planTitle,
     startTime: quoted.quote.startTime,
     endTime: quoted.quote.endTime,

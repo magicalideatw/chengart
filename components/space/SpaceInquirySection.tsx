@@ -6,6 +6,7 @@ import { submitSpaceRentalInquiry } from "@/lib/actions/space-rental";
 import { spaceRentalContent } from "@/lib/data/space-rental";
 import {
   formatNtDollar,
+  getSpaceRentalDayTypeLabel,
   getTaipeiCurrentTime,
   getTaipeiTodayIso,
   quoteSpaceRental,
@@ -63,6 +64,10 @@ export function SpaceInquirySection() {
       now,
     });
   }, [planId, rentalDate, startTime, endTime, now]);
+
+  const dayTypeLabel = rentalDate
+    ? getSpaceRentalDayTypeLabel(rentalDate)
+    : null;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -272,44 +277,57 @@ export function SpaceInquirySection() {
                 <p className="text-sm font-semibold text-foreground">
                   {inquiry.estimateTitle}
                 </p>
-                {quoteResult?.ok ? (
+                {dayTypeLabel || quoteResult?.ok ? (
                   <dl className="mt-4 space-y-2 text-sm text-muted">
-                    <div className="flex items-start justify-between gap-4">
-                      <dt>租借時數</dt>
-                      <dd className="text-right font-medium text-foreground">
-                        {quoteResult.quote.billedHours} 小時
-                      </dd>
-                    </div>
-                    <div className="flex items-start justify-between gap-4">
-                      <dt>每小時費用</dt>
-                      <dd className="text-right font-medium text-foreground">
-                        {formatNtDollar(quoteResult.quote.hourlyRate)}
-                      </dd>
-                    </div>
-                    <div className="flex items-start justify-between gap-4">
-                      <dt>適用價格類型</dt>
-                      <dd className="text-right font-medium text-gold">
-                        {quoteResult.quote.priceTypeLabel}
-                      </dd>
-                    </div>
-                    {quoteResult.quote.discountAmount > 0 ? (
+                    {dayTypeLabel ? (
                       <div className="flex items-start justify-between gap-4">
-                        <dt>優惠金額</dt>
+                        <dt>租借日期類型</dt>
                         <dd className="text-right font-medium text-foreground">
-                          {formatNtDollar(quoteResult.quote.discountAmount)}
+                          {dayTypeLabel}
                         </dd>
                       </div>
                     ) : null}
-                    <div className="flex items-end justify-between gap-4 border-t border-gold/20 pt-3">
-                      <dt className="font-medium text-foreground">
-                        預估租借總金額
-                      </dt>
-                      <dd className="font-display text-2xl font-semibold tabular-nums text-gold sm:text-3xl">
-                        {formatNtDollar(quoteResult.quote.estimatedTotal)}
-                      </dd>
-                    </div>
+                    {quoteResult?.ok ? (
+                      <>
+                        <div className="flex items-start justify-between gap-4">
+                          <dt>租借時數</dt>
+                          <dd className="text-right font-medium text-foreground">
+                            {quoteResult.quote.billedHours} 小時
+                          </dd>
+                        </div>
+                        <div className="flex items-start justify-between gap-4">
+                          <dt>每小時費用</dt>
+                          <dd className="text-right font-medium text-foreground">
+                            {formatNtDollar(quoteResult.quote.hourlyRate)}
+                          </dd>
+                        </div>
+                        <div className="flex items-start justify-between gap-4">
+                          <dt>適用價格類型</dt>
+                          <dd className="text-right font-medium text-gold">
+                            {quoteResult.quote.priceTypeLabel}
+                          </dd>
+                        </div>
+                        {quoteResult.quote.discountAmount > 0 ? (
+                          <div className="flex items-start justify-between gap-4">
+                            <dt>優惠金額</dt>
+                            <dd className="text-right font-medium text-foreground">
+                              {formatNtDollar(quoteResult.quote.discountAmount)}
+                            </dd>
+                          </div>
+                        ) : null}
+                        <div className="flex items-end justify-between gap-4 border-t border-gold/20 pt-3">
+                          <dt className="font-medium text-foreground">
+                            預估租借總金額
+                          </dt>
+                          <dd className="font-display text-2xl font-semibold tabular-nums text-gold sm:text-3xl">
+                            {formatNtDollar(quoteResult.quote.estimatedTotal)}
+                          </dd>
+                        </div>
+                      </>
+                    ) : null}
                   </dl>
-                ) : (
+                ) : null}
+                {quoteResult?.ok ? null : (
                   <p className="mt-3 text-sm leading-relaxed text-muted">
                     {quoteResult && !quoteResult.ok
                       ? quoteResult.error

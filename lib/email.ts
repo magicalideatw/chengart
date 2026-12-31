@@ -24,6 +24,7 @@ export type SpaceRentalInquiryEmailInput = {
   email: string;
   phone: string;
   rentalDate: string;
+  dayTypeLabel: string;
   planTitle: string;
   startTime: string;
   endTime: string;
@@ -105,6 +106,7 @@ function renderSpaceRentalInquiryHtml(
     ["Email", data.email],
     ["電話", data.phone],
     ["租借日期", data.rentalDate],
+    ["租借日期類型", data.dayTypeLabel],
     ["租借類別", data.planTitle],
     ["開始時間", data.startTime],
     ["結束時間", data.endTime],
