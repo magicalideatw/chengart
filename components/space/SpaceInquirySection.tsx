@@ -11,6 +11,7 @@ import {
   quoteSpaceRental,
   type SpaceRentalPlanId,
 } from "@/lib/space-rental/quote";
+import { SpaceTimeSelect } from "@/components/space/SpaceTimeSelect";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
@@ -210,30 +211,28 @@ export function SpaceInquirySection() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-foreground">
+                  <p className="text-sm font-medium text-foreground">
                     {inquiry.startTimeLabel} <span className="text-gold">*</span>
-                  </label>
-                  <input
-                    type="time"
+                  </p>
+                  <SpaceTimeSelect
+                    id="space-start-time"
+                    label={inquiry.startTimeLabel}
                     value={startTime}
-                    min={startTimeMin}
-                    step={1800}
-                    onChange={(event) => setStartTime(event.target.value)}
-                    className={inputClass}
+                    minTime={startTimeMin}
+                    onChange={setStartTime}
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-foreground">
+                  <p className="text-sm font-medium text-foreground">
                     {inquiry.endTimeLabel} <span className="text-gold">*</span>
-                  </label>
-                  <input
-                    type="time"
+                  </p>
+                  <SpaceTimeSelect
+                    id="space-end-time"
+                    label={inquiry.endTimeLabel}
                     value={endTime}
-                    step={1800}
-                    onChange={(event) => setEndTime(event.target.value)}
-                    className={inputClass}
+                    onChange={setEndTime}
                     required
                   />
                 </div>

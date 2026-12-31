@@ -44,7 +44,35 @@ export type SpaceRentalQuoteResult =
   | { ok: false; error: string };
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const TIME_PATTERN = /^([01]\d|2[0-3]):(00|30)$/;
+const ANY_MINUTE_TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+export const SPACE_RENTAL_PERIODS = ["pm", "am"] as const;
+export const SPACE_RENTAL_HOURS_12 = [
+  "01",
+  "02",
+  "03",
+  "04",
+  "05",
+  "06",
+  "07",
+  "08",
+  "09",
+  "10",
+  "11",
+  "12",
+] as const;
+export const SPACE_RENTAL_MINUTES = ["00", "30"] as const;
+
+export type SpaceRentalPeriod = (typeof SPACE_RENTAL_PERIODS)[number];
+export type SpaceRentalHour12 = (typeof SPACE_RENTAL_HOURS_12)[number];
+export type SpaceRentalMinute = (typeof SPACE_RENTAL_MINUTES)[number];
+
+export type SpaceRentalClockParts = {
+  period: SpaceRentalPeriod;
+  hour12: SpaceRentalHour12;
+  minute: SpaceRentalMinute;
+};
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
@@ -100,6 +128,46 @@ export function getSpaceRentalPlan(planId: string) {
   return spaceRentalContent.pricing.plans.find((plan) => plan.id === planId);
 }
 
+export function toSpaceRentalTime24(
+  period: SpaceRentalPeriod,
+  hour12: SpaceRentalHour12,
+  minute: SpaceRentalMinute,
+): string {
+  const hourNumber = Number(hour12);
+  let hour24 = hourNumber;
+
+  if (period === "am") {
+    hour24 = hourNumber === 12 ? 0 : hourNumber;
+  } else {
+    hour24 = hourNumber === 12 ? 12 : hourNumber + 12;
+  }
+
+  return `${pad(hour24)}:${minute}`;
+}
+
+export function fromSpaceRentalTime24(
+  time: string,
+): SpaceRentalClockParts | null {
+  if (!TIME_PATTERN.test(time)) {
+    return null;
+  }
+
+  const [hourText, minuteText] = time.split(":");
+  const hour24 = Number(hourText);
+  const period: SpaceRentalPeriod = hour24 < 12 ? "am" : "pm";
+  const hour12Number = hour24 % 12 === 0 ? 12 : hour24 % 12;
+
+  return {
+    period,
+    hour12: pad(hour12Number) as SpaceRentalHour12,
+    minute: minuteText as SpaceRentalMinute,
+  };
+}
+
+export function isSpaceRentalHalfHourTime(time: string): boolean {
+  return TIME_PATTERN.test(time);
+}
+
 function parseTimeToMinutes(time: string): number | null {
   if (!TIME_PATTERN.test(time)) {
     return null;
@@ -107,6 +175,20 @@ function parseTimeToMinutes(time: string): number | null {
 
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
+}
+
+function getInvalidTimeError(startTime: string, endTime: string): string {
+  const startHasValidClock = ANY_MINUTE_TIME_PATTERN.test(startTime);
+  const endHasValidClock = ANY_MINUTE_TIME_PATTERN.test(endTime);
+
+  if (
+    (startHasValidClock && !isSpaceRentalHalfHourTime(startTime)) ||
+    (endHasValidClock && !isSpaceRentalHalfHourTime(endTime))
+  ) {
+    return "開始與結束時間的分鐘僅可選擇 00 或 30";
+  }
+
+  return "請填寫有效的開始與結束時間";
 }
 
 export function formatNtDollar(amount: number): string {
@@ -128,7 +210,10 @@ export function quoteSpaceRental(
   const startMinutes = parseTimeToMinutes(input.startTime);
   const endMinutes = parseTimeToMinutes(input.endTime);
   if (startMinutes === null || endMinutes === null) {
-    return { ok: false, error: "請填寫有效的開始與結束時間" };
+    return {
+      ok: false,
+      error: getInvalidTimeError(input.startTime, input.endTime),
+    };
   }
 
   if (endMinutes <= startMinutes) {

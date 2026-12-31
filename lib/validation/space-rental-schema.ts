@@ -13,8 +13,16 @@ export const spaceRentalInquirySchema = z
       error: "請選擇租借類別",
     }),
     rentalDate: z.string().trim().min(1, "請填寫租借日期"),
-    startTime: z.string().trim().min(1, "請填寫開始時間"),
-    endTime: z.string().trim().min(1, "請填寫結束時間"),
+    startTime: z
+      .string()
+      .trim()
+      .min(1, "請填寫開始時間")
+      .regex(/^([01]\d|2[0-3]):(00|30)$/, "開始與結束時間的分鐘僅可選擇 00 或 30"),
+    endTime: z
+      .string()
+      .trim()
+      .min(1, "請填寫結束時間")
+      .regex(/^([01]\d|2[0-3]):(00|30)$/, "開始與結束時間的分鐘僅可選擇 00 或 30"),
     purpose: z.string().trim().min(1, "請填寫使用用途"),
     note: z.string().trim().optional(),
   })
