@@ -3,6 +3,10 @@
 import { useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { reportBankTransfer } from "@/lib/actions/report-bank-transfer";
+import {
+  PublicFormProtection,
+  usePublicFormProtection,
+} from "@/components/forms/PublicFormProtection";
 import { Toast } from "@/components/ui/Toast";
 
 type BankTransferReportSectionProps = {
@@ -54,6 +58,14 @@ export function BankTransferReportSection({
   const [formDate, setFormDate] = useState("");
   const [formTime, setFormTime] = useState("");
   const [formNote, setFormNote] = useState("");
+  const {
+    honeypot,
+    setHoneypot,
+    turnstileToken,
+    setTurnstileToken,
+    resetKey,
+    resetTurnstile,
+  } = usePublicFormProtection();
 
   const openDialog = () => {
     setFormError(null);
@@ -76,10 +88,13 @@ export function BankTransferReportSection({
         transferDate: formDate,
         transferTime: formTime,
         transferNote: formNote || undefined,
+        honeypot,
+        turnstileToken,
       });
 
       if (!result.success) {
         setFormError(result.error);
+        resetTurnstile();
         return;
       }
 
@@ -221,6 +236,15 @@ export function BankTransferReportSection({
                   placeholder="如有需要可補充說明"
                 />
               </label>
+
+              <div className="relative">
+                <PublicFormProtection
+                  honeypot={honeypot}
+                  onHoneypotChange={setHoneypot}
+                  onTokenChange={setTurnstileToken}
+                  resetKey={resetKey}
+                />
+              </div>
 
               {formError ? (
                 <p className="text-sm text-red-600">{formError}</p>

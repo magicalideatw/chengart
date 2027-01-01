@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { PAYMENT_METHODS } from "@/lib/payment/types";
+import {
+  publicEmailSchema,
+  publicPhoneSchema,
+} from "@/lib/validation/public-contact-schema";
 
 export const ticketPurchaseFormSchema = z.object({
   name: z.string().min(1, "請填寫姓名"),
-  phone: z
-    .string()
-    .min(1, "請填寫手機")
-    .regex(/^[\d\-+()\s]{8,20}$/, "請輸入有效的手機號碼"),
-  email: z.string().min(1, "請填寫 Email").email("請輸入有效的 Email"),
+  phone: publicPhoneSchema,
+  email: publicEmailSchema,
   paymentMethod: z.enum(PAYMENT_METHODS).optional(),
 });
 

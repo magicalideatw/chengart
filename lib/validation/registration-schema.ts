@@ -2,6 +2,10 @@ import { z } from "zod";
 import { PAYMENT_METHODS } from "@/lib/payment/types";
 import type { ActiveRegistrationType } from "@/lib/courses/registration-mode";
 import { genderSchema } from "@/lib/registration/gender";
+import {
+  publicEmailSchema,
+  publicPhoneSchema,
+} from "@/lib/validation/public-contact-schema";
 
 export const registrationStudentSchema = z.object({
   clientId: z.string().optional(),
@@ -17,11 +21,8 @@ export type RegistrationStudentInput = z.infer<typeof registrationStudentSchema>
 
 export const parentFormSchema = z.object({
   name: z.string().min(1, "請填寫姓名"),
-  phone: z
-    .string()
-    .min(1, "請填寫電話")
-    .regex(/^[\d\-+()\s]{8,20}$/, "請輸入有效的電話號碼"),
-  email: z.string().min(1, "請填寫 Email").email("請輸入有效的 Email"),
+  phone: publicPhoneSchema,
+  email: publicEmailSchema,
   parentNote: z.string().optional(),
   students: z.array(registrationStudentSchema).min(1, "請至少新增一位學生"),
 });
@@ -30,11 +31,8 @@ export type ParentFormValues = z.infer<typeof parentFormSchema>;
 
 export const adultFormSchema = z.object({
   name: z.string().min(1, "請填寫姓名"),
-  phone: z
-    .string()
-    .min(1, "請填寫電話")
-    .regex(/^[\d\-+()\s]{8,20}$/, "請輸入有效的電話號碼"),
-  email: z.string().min(1, "請填寫 Email").email("請輸入有效的 Email"),
+  phone: publicPhoneSchema,
+  email: publicEmailSchema,
   age: z.string().min(1, "請填寫年齡"),
   gender: genderSchema,
   isFirstTime: z.enum(["yes", "no"]).optional(),

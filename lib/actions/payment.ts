@@ -32,6 +32,10 @@ import {
   resolveOrderSessionIds,
   type RegistrationOrderFormData,
 } from "@/lib/registration/types";
+import {
+  guardPublicFormSubmission,
+  type PublicFormProtectionInput,
+} from "@/lib/security/public-form-guard";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { registrationOrderFormSchema } from "@/lib/validation/registration-schema";
 
@@ -40,7 +44,7 @@ export type CreateRegistrationOrderInput = {
   formData: RegistrationOrderFormData;
   sessionIds?: string[];
   paymentMethod: PaymentMethod;
-};
+} & PublicFormProtectionInput;
 
 export type CreateRegistrationOrderResult =
   | { success: true; orderId: string; redirectPath: string; paymentMethod: PaymentMethod }
@@ -62,6 +66,17 @@ function getRedirectPath(orderId: string, paymentMethod: PaymentMethod): string 
 export async function createRegistrationOrder(
   input: CreateRegistrationOrderInput,
 ): Promise<CreateRegistrationOrderResult> {
+  const guard = await guardPublicFormSubmission({
+    honeypot: input.honeypot,
+    turnstileToken: input.turnstileToken,
+    email: input.formData?.email,
+    phone: input.formData?.phone,
+  });
+
+  if (!guard.ok) {
+    return { success: false, error: guard.error };
+  }
+
   const parsed = registrationOrderFormSchema.safeParse(input.formData);
 
   if (!parsed.success) {

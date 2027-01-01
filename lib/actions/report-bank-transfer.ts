@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getOrderById } from "@/lib/orders/queries";
+import { guardPublicFormSubmission } from "@/lib/security/public-form-guard";
+import { readPublicFormProtectionInput } from "@/lib/security/read-protection-input";
 import { createPaymentClient, isSupabaseConfigured } from "@/lib/supabase";
 import { transferReportSchema } from "@/lib/validation/transfer-report-schema";
 
@@ -12,6 +14,13 @@ export type ReportBankTransferResult =
 export async function reportBankTransfer(
   input: unknown,
 ): Promise<ReportBankTransferResult> {
+  const protection = readPublicFormProtectionInput(input);
+  const guard = await guardPublicFormSubmission(protection);
+
+  if (!guard.ok) {
+    return { success: false, error: guard.error };
+  }
+
   const parsed = transferReportSchema.safeParse(input);
 
   if (!parsed.success) {

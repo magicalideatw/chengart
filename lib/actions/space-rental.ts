@@ -1,6 +1,10 @@
 "use server";
 
 import { sendNewSpaceRentalInquiryEmail } from "@/lib/email";
+import {
+  guardPublicFormSubmission,
+  type PublicFormProtectionInput,
+} from "@/lib/security/public-form-guard";
 import { quoteSpaceRental } from "@/lib/space-rental/quote";
 import {
   spaceRentalInquirySchema,
@@ -12,8 +16,19 @@ export type SubmitSpaceRentalInquiryResult =
   | { success: false; error: string };
 
 export async function submitSpaceRentalInquiry(
-  input: SpaceRentalInquiryInput,
+  input: SpaceRentalInquiryInput & PublicFormProtectionInput,
 ): Promise<SubmitSpaceRentalInquiryResult> {
+  const guard = await guardPublicFormSubmission({
+    honeypot: input.honeypot,
+    turnstileToken: input.turnstileToken,
+    email: input.email,
+    phone: input.phone,
+  });
+
+  if (!guard.ok) {
+    return { success: false, error: guard.error };
+  }
+
   const parsed = spaceRentalInquirySchema.safeParse(input);
 
   if (!parsed.success) {

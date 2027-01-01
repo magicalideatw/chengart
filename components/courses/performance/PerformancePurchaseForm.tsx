@@ -28,6 +28,10 @@ import {
   validateTicketSelection,
 } from "@/lib/validation/ticket-purchase-schema";
 import { PaymentMethodSelector } from "@/components/courses/registration/PaymentMethodSelector";
+import {
+  PublicFormProtection,
+  usePublicFormProtection,
+} from "@/components/forms/PublicFormProtection";
 import { PerformanceSessionPicker } from "./PerformanceSessionPicker";
 
 type PerformancePurchaseFormProps = {
@@ -68,6 +72,14 @@ export function PerformancePurchaseForm({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const {
+    honeypot,
+    setHoneypot,
+    turnstileToken,
+    setTurnstileToken,
+    resetKey,
+    resetTurnstile,
+  } = usePublicFormProtection();
 
   const selectedSession = useMemo(
     () => sessions.find((session) => session.id === selectedSessionId) ?? null,
@@ -192,10 +204,13 @@ export function PerformancePurchaseForm({
         sessionId: selectedSessionId ?? undefined,
         sessionQuantity: usesSessionPurchase ? sessionQuantity : undefined,
         quantities: usesTicketPurchase ? quantities : undefined,
+        honeypot,
+        turnstileToken,
       });
 
       if (!result.success) {
         setFormError(result.error);
+        resetTurnstile();
         return;
       }
 
@@ -457,6 +472,17 @@ export function PerformancePurchaseForm({
               </div>
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {showCheckoutDetails ? (
+        <div className="relative">
+          <PublicFormProtection
+            honeypot={honeypot}
+            onHoneypotChange={setHoneypot}
+            onTokenChange={setTurnstileToken}
+            resetKey={resetKey}
+          />
         </div>
       ) : null}
 

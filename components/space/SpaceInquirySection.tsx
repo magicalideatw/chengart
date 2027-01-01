@@ -15,6 +15,10 @@ import {
   type SpaceRentalPlanId,
 } from "@/lib/space-rental/quote";
 import { SpaceTimeSelect } from "@/components/space/SpaceTimeSelect";
+import {
+  PublicFormProtection,
+  usePublicFormProtection,
+} from "@/components/forms/PublicFormProtection";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
@@ -38,6 +42,14 @@ export function SpaceInquirySection() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const {
+    honeypot,
+    setHoneypot,
+    turnstileToken,
+    setTurnstileToken,
+    resetKey,
+    resetTurnstile,
+  } = usePublicFormProtection();
 
   const { inquiry, footerCta, pricing } = spaceRentalContent;
   const selectedPlan = pricing.plans.find((plan) => plan.id === planId);
@@ -92,10 +104,13 @@ export function SpaceInquirySection() {
         endTime,
         purpose,
         note,
+        honeypot,
+        turnstileToken,
       });
 
       if (!result.success) {
         setError(result.error);
+        resetTurnstile();
         return;
       }
 
@@ -130,7 +145,7 @@ export function SpaceInquirySection() {
               {inquiry.calendarHint}
             </div>
 
-            <form onSubmit={handleSubmit} className={sectionClass}>
+            <form onSubmit={handleSubmit} className={`relative ${sectionClass}`}>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label className="text-sm font-medium text-foreground">
@@ -359,6 +374,13 @@ export function SpaceInquirySection() {
                   {inquiry.advancePaymentNote}
                 </p>
               </div>
+
+              <PublicFormProtection
+                honeypot={honeypot}
+                onHoneypotChange={setHoneypot}
+                onTokenChange={setTurnstileToken}
+                resetKey={resetKey}
+              />
 
               {error ? (
                 <p className="mt-5 text-sm text-red-600">{error}</p>

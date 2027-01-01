@@ -3,12 +3,16 @@ import {
   quoteSpaceRental,
   spaceRentalPlanIds,
 } from "@/lib/space-rental/quote";
+import {
+  publicEmailSchema,
+  publicPhoneSchema,
+} from "@/lib/validation/public-contact-schema";
 
 export const spaceRentalInquirySchema = z
   .object({
     name: z.string().trim().min(1, "請填寫姓名"),
-    email: z.string().trim().email("請填寫有效的 Email"),
-    phone: z.string().trim().min(1, "請填寫電話"),
+    email: publicEmailSchema,
+    phone: publicPhoneSchema,
     planId: z.enum(spaceRentalPlanIds, {
       error: "請選擇租借類別",
     }),

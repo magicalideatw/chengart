@@ -53,6 +53,10 @@ import { CourseSessionRadioPicker } from "./CourseSessionRadioPicker";
 import { CoursePlanRadioPicker } from "./CoursePlanRadioPicker";
 import { SelfScheduledScheduleNotice } from "./SelfScheduledScheduleNotice";
 import { formatCoursePlanLabel } from "@/lib/course-plans/mappers";
+import {
+  PublicFormProtection,
+  usePublicFormProtection,
+} from "@/components/forms/PublicFormProtection";
 
 type CourseRegistrationFlowProps = {
   course: CourseWithEnrollment;
@@ -86,6 +90,14 @@ export function CourseRegistrationFlow({
   const [selectedCoursePlanId, setSelectedCoursePlanId] = useState<string | null>(
     null,
   );
+  const {
+    honeypot,
+    setHoneypot,
+    turnstileToken,
+    setTurnstileToken,
+    resetKey,
+    resetTurnstile,
+  } = usePublicFormProtection();
   const router = useRouter();
 
   const usesSessions = plan.usesSessions;
@@ -352,6 +364,8 @@ export function CourseRegistrationFlow({
             pricingSnapshot: pricing,
           },
           paymentMethod: activePaymentMethod,
+          honeypot,
+          turnstileToken,
         });
 
         if (result.success) {
@@ -360,6 +374,7 @@ export function CourseRegistrationFlow({
         }
 
         setErrorMessage(result.error);
+        resetTurnstile();
       } finally {
         isSubmittingOrderRef.current = false;
       }
@@ -542,6 +557,15 @@ export function CourseRegistrationFlow({
                           value={activePaymentMethod}
                           onChange={setPaymentMethod}
                           totalAmount={totalAmount}
+                        />
+                      </div>
+
+                      <div className="relative mt-6">
+                        <PublicFormProtection
+                          honeypot={honeypot}
+                          onHoneypotChange={setHoneypot}
+                          onTokenChange={setTurnstileToken}
+                          resetKey={resetKey}
                         />
                       </div>
 

@@ -7,6 +7,10 @@ import {
 } from "@/lib/courses/queries";
 import type { CourseWithEnrollment } from "@/lib/courses/types";
 import { sendRegistrationNotifications } from "@/lib/email/send-registration-notifications";
+import {
+  guardPublicFormSubmission,
+  type PublicFormProtectionInput,
+} from "@/lib/security/public-form-guard";
 import { createServerClient } from "@/lib/supabase";
 import {
   parentFormSchema,
@@ -16,7 +20,7 @@ import {
 export type SubmitRegistrationInput = {
   courseId: string;
   formData: ParentFormValues;
-};
+} & PublicFormProtectionInput;
 
 export type SubmitRegistrationResult =
   | { success: true }
@@ -48,6 +52,17 @@ async function finalizeRegistration(
 export async function submitRegistration(
   input: SubmitRegistrationInput,
 ): Promise<SubmitRegistrationResult> {
+  const guard = await guardPublicFormSubmission({
+    honeypot: input.honeypot,
+    turnstileToken: input.turnstileToken,
+    email: input.formData?.email,
+    phone: input.formData?.phone,
+  });
+
+  if (!guard.ok) {
+    return { success: false, error: guard.error };
+  }
+
   const parsed = parentFormSchema.safeParse(input.formData);
 
   if (!parsed.success) {

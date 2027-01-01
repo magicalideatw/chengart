@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import type { EventPageData } from "@/lib/events/types";
 import { canRegister, getClosedRegistrationLabel } from "@/lib/events/status";
 import { isAdultEvent } from "@/src/data/events";
+import { submitEventRegistration } from "@/lib/actions/event-registration";
+import {
+  PublicFormProtection,
+  usePublicFormProtection,
+} from "@/components/forms/PublicFormProtection";
 import { FadeIn } from "@/components/ui/FadeIn";
 
 type EventRegistrationFormProps = {
@@ -40,6 +45,16 @@ type FieldConfig = {
 export function EventRegistrationForm({ event }: EventRegistrationFormProps) {
   const [form, setForm] = useState<FormData>(initialForm);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const {
+    honeypot,
+    setHoneypot,
+    turnstileToken,
+    setTurnstileToken,
+    resetKey,
+    resetTurnstile,
+  } = usePublicFormProtection();
   const open = canRegister(event.status);
   const isAdult = isAdultEvent(event);
   const buttonText = event.registrationButtonText || "立即報名";
@@ -91,8 +106,24 @@ export function EventRegistrationForm({ event }: EventRegistrationFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!open) return;
-    setSuccess(true);
+    if (!open || isPending) return;
+    setError(null);
+
+    startTransition(async () => {
+      const result = await submitEventRegistration({
+        ...form,
+        honeypot,
+        turnstileToken,
+      });
+
+      if (!result.success) {
+        setError(result.error);
+        resetTurnstile();
+        return;
+      }
+
+      setSuccess(true);
+    });
   };
 
   return (
@@ -129,7 +160,7 @@ export function EventRegistrationForm({ event }: EventRegistrationFormProps) {
                 initial={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onSubmit={handleSubmit}
-                className="space-y-5"
+                className="relative space-y-5"
               >
                 {fields.map((field) => (
                   <div key={field.name}>
@@ -171,13 +202,27 @@ export function EventRegistrationForm({ event }: EventRegistrationFormProps) {
                 </div>
 
                 {open ? (
+                  <PublicFormProtection
+                    honeypot={honeypot}
+                    onHoneypotChange={setHoneypot}
+                    onTokenChange={setTurnstileToken}
+                    resetKey={resetKey}
+                  />
+                ) : null}
+
+                {error ? (
+                  <p className="text-sm text-red-600">{error}</p>
+                ) : null}
+
+                {open ? (
                   <motion.button
                     type="submit"
+                    disabled={isPending}
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.99 }}
-                    className="w-full rounded-full bg-foreground py-3.5 text-sm font-medium text-white transition hover:bg-foreground/90"
+                    className="w-full rounded-full bg-foreground py-3.5 text-sm font-medium text-white transition hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    送出報名
+                    {isPending ? "送出中…" : "送出報名"}
                   </motion.button>
                 ) : (
                   <button

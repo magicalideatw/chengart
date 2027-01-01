@@ -24,6 +24,10 @@ import {
 import { validatePerformanceSessionSelection } from "@/lib/registration/queries";
 import { getOpenSessionsByCourseId } from "@/lib/sessions/queries";
 import { getActiveTicketTypesByCourseId } from "@/lib/ticket-types/queries";
+import {
+  guardPublicFormSubmission,
+  type PublicFormProtectionInput,
+} from "@/lib/security/public-form-guard";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import type { PaymentMethod } from "@/lib/payment/types";
 import { isPaymentMethod } from "@/lib/payment/types";
@@ -43,7 +47,7 @@ export type CreatePerformanceOrderInput = {
   quantities?: Record<string, number>;
   sessionId?: string;
   sessionQuantity?: number;
-};
+} & PublicFormProtectionInput;
 
 export type CreatePerformanceOrderResult = FinalizeOrderResult;
 
@@ -93,6 +97,17 @@ function buildValidatedTicketLines(
 export async function createPerformanceOrder(
   input: CreatePerformanceOrderInput,
 ): Promise<CreatePerformanceOrderResult> {
+  const guard = await guardPublicFormSubmission({
+    honeypot: input.honeypot,
+    turnstileToken: input.turnstileToken,
+    email: input.email,
+    phone: input.phone,
+  });
+
+  if (!guard.ok) {
+    return { success: false, error: guard.error };
+  }
+
   if (!isSupabaseConfigured()) {
     return { success: false, error: "Supabase 尚未設定" };
   }
