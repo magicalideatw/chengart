@@ -5,7 +5,7 @@ import {
 } from "@/lib/space-rental/taiwan-holidays";
 
 export const SPACE_RENTAL_TIME_ZONE = "Asia/Taipei";
-export const SPACE_MIN_RENTAL_HOURS = 2;
+export const SPACE_MIN_BILLED_HOURS = 2;
 export const SPACE_ADVANCE_HOURS = 48;
 
 export const spaceRentalPlanIds = [
@@ -208,6 +208,10 @@ export function formatNtDollar(amount: number): string {
   return `NT$${amount.toLocaleString("zh-TW")}`;
 }
 
+export function formatSpaceRentalHours(hours: number): string {
+  return `${hours} 小時`;
+}
+
 export function quoteSpaceRental(
   input: SpaceRentalQuoteInput,
 ): SpaceRentalQuoteResult {
@@ -234,9 +238,7 @@ export function quoteSpaceRental(
   }
 
   const durationMinutes = endMinutes - startMinutes;
-  if (durationMinutes < SPACE_MIN_RENTAL_HOURS * 60) {
-    return { ok: false, error: "最低租借 2 小時" };
-  }
+  const durationHours = durationMinutes / 60;
 
   const now = input.now ?? new Date();
   const taipeiNow = getTaipeiNowParts(now);
@@ -249,7 +251,10 @@ export function quoteSpaceRental(
     return { ok: false, error: "不可選擇已過去的時間" };
   }
 
-  const billedHours = Math.ceil(durationMinutes / 60);
+  const billedHours = Math.max(
+    SPACE_MIN_BILLED_HOURS,
+    Math.ceil(durationHours),
+  );
   const isHolidayRate = isSpaceRentalHolidayRate(input.rentalDate);
   const hoursUntilStart = (startMs - now.getTime()) / 3_600_000;
   const isAdvanceRate = hoursUntilStart >= SPACE_ADVANCE_HOURS;
@@ -274,7 +279,7 @@ export function quoteSpaceRental(
       startTime: input.startTime,
       endTime: input.endTime,
       billedHours,
-      durationHours: durationMinutes / 60,
+      durationHours,
       isHolidayRate,
       isAdvanceRate,
       hourlyRate,

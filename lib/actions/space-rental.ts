@@ -46,6 +46,7 @@ export async function submitSpaceRentalInquiry(
     planTitle: quoted.quote.planTitle,
     startTime: quoted.quote.startTime,
     endTime: quoted.quote.endTime,
+    durationHours: quoted.quote.durationHours,
     billedHours: quoted.quote.billedHours,
     hourlyRate: quoted.quote.hourlyRate,
     priceTypeLabel: quoted.quote.priceTypeLabel,

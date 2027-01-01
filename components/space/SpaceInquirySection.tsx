@@ -6,10 +6,12 @@ import { submitSpaceRentalInquiry } from "@/lib/actions/space-rental";
 import { spaceRentalContent } from "@/lib/data/space-rental";
 import {
   formatNtDollar,
+  formatSpaceRentalHours,
   getSpaceRentalDayTypeLabel,
   getTaipeiCurrentTime,
   getTaipeiTodayIso,
   quoteSpaceRental,
+  SPACE_MIN_BILLED_HOURS,
   type SpaceRentalPlanId,
 } from "@/lib/space-rental/quote";
 import { SpaceTimeSelect } from "@/components/space/SpaceTimeSelect";
@@ -290,9 +292,19 @@ export function SpaceInquirySection() {
                     {quoteResult?.ok ? (
                       <>
                         <div className="flex items-start justify-between gap-4">
-                          <dt>租借時數</dt>
+                          <dt>實際租借時數</dt>
                           <dd className="text-right font-medium text-foreground">
-                            {quoteResult.quote.billedHours} 小時
+                            {formatSpaceRentalHours(
+                              quoteResult.quote.durationHours,
+                            )}
+                          </dd>
+                        </div>
+                        <div className="flex items-start justify-between gap-4">
+                          <dt>計費時數</dt>
+                          <dd className="text-right font-medium text-foreground">
+                            {formatSpaceRentalHours(
+                              quoteResult.quote.billedHours,
+                            )}
                           </dd>
                         </div>
                         <div className="flex items-start justify-between gap-4">
@@ -326,6 +338,12 @@ export function SpaceInquirySection() {
                       </>
                     ) : null}
                   </dl>
+                ) : null}
+                {quoteResult?.ok &&
+                quoteResult.quote.durationHours < SPACE_MIN_BILLED_HOURS ? (
+                  <p className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-sm leading-relaxed text-gold">
+                    {inquiry.underMinBillingNotice}
+                  </p>
                 ) : null}
                 {quoteResult?.ok ? null : (
                   <p className="mt-3 text-sm leading-relaxed text-muted">

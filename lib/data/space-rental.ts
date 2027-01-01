@@ -135,7 +135,8 @@ export const spaceRentalContent = {
   pricing: {
     label: "Pricing",
     title: "租借價格",
-    description: "三種租借方案皆適用下列計費方式，最低租借 2 小時。",
+    description:
+      "三種租借方案皆適用下列計費方式，最低計費2小時。",
     weekdayRateLabel: "平日（週一至週四）",
     holidayRateLabel: "假日（週五至日及國定假日）",
     regularPriceLabel: "一般租借價格",
@@ -146,7 +147,7 @@ export const spaceRentalContent = {
       "未滿 48 小時之預約，依一般租借價格計費。",
       "臨時及當日租借須視場地與人力安排狀況受理。",
     ],
-    minimumRentalLabel: "最低租借 2 小時",
+    minimumRentalLabel: "最低計費2小時",
     timeSlotsTitle: "租借時段",
     timeSlotsDescription:
       "以下時段僅供時間安排參考，費用一律依小時計費。",
@@ -198,7 +199,7 @@ export const spaceRentalContent = {
     rentalNotice: {
       title: "📌 租借說明",
       items: [
-        "小時計費最低租借 2 小時。",
+        "最低計費2小時，租借未滿2小時仍以2小時計算。",
         "不足 1 小時以 1 小時計算。",
         "凡於租借開始時間前 48 小時完成預約及付款，即可享提前預約優惠價格。",
         "未滿 48 小時之預約，依一般租借價格計費。",
@@ -244,7 +245,7 @@ export const spaceRentalContent = {
         icon: "check" as const,
       },
       {
-        text: "小時計費最低租借 2 小時。",
+        text: "最低計費2小時，租借未滿2小時仍以2小時計算。",
         icon: "check" as const,
       },
       {
@@ -295,7 +296,9 @@ export const spaceRentalContent = {
     planPlaceholder: "請選擇租借類別",
     startTimeLabel: "開始時間",
     endTimeLabel: "結束時間",
-    openingHoursHint: "最低租借2小時，實際可租借時段須視場地及人力安排而定。",
+    openingHoursHint:
+      "最低計費2小時，實際可租借時段須視場地及人力安排而定。",
+    underMinBillingNotice: "最低計費為2小時，租借未滿2小時仍以2小時計算。",
     estimateTitle: "費用試算",
     estimateDisclaimer:
       "此金額為預估費用，實際費用及優惠資格以工作人員確認檔期、租借類別及付款時間後為準。送出申請不代表預約成立。",

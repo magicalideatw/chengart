@@ -28,6 +28,7 @@ export type SpaceRentalInquiryEmailInput = {
   planTitle: string;
   startTime: string;
   endTime: string;
+  durationHours: number;
   billedHours: number;
   hourlyRate: number;
   priceTypeLabel: string;
@@ -110,6 +111,7 @@ function renderSpaceRentalInquiryHtml(
     ["租借類別", data.planTitle],
     ["開始時間", data.startTime],
     ["結束時間", data.endTime],
+    ["實際租借時數", `${data.durationHours} 小時`],
     ["計費時數", `${data.billedHours} 小時`],
     ["適用價格", `${data.priceTypeLabel}（${formatAmount(data.hourlyRate)}／小時）`],
     ["預估總金額", formatAmount(data.estimatedTotal)],
