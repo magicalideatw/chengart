@@ -68,7 +68,6 @@ export async function createRegistrationOrder(
 ): Promise<CreateRegistrationOrderResult> {
   const guard = await guardPublicFormSubmission({
     honeypot: input.honeypot,
-    turnstileToken: input.turnstileToken,
     email: input.formData?.email,
     phone: input.formData?.phone,
   });

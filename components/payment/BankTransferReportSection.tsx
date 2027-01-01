@@ -58,14 +58,7 @@ export function BankTransferReportSection({
   const [formDate, setFormDate] = useState("");
   const [formTime, setFormTime] = useState("");
   const [formNote, setFormNote] = useState("");
-  const {
-    honeypot,
-    setHoneypot,
-    turnstileToken,
-    setTurnstileToken,
-    resetKey,
-    resetTurnstile,
-  } = usePublicFormProtection();
+  const { honeypot, setHoneypot } = usePublicFormProtection();
 
   const openDialog = () => {
     setFormError(null);
@@ -89,12 +82,10 @@ export function BankTransferReportSection({
         transferTime: formTime,
         transferNote: formNote || undefined,
         honeypot,
-        turnstileToken,
       });
 
       if (!result.success) {
         setFormError(result.error);
-        resetTurnstile();
         return;
       }
 
@@ -241,8 +232,6 @@ export function BankTransferReportSection({
                 <PublicFormProtection
                   honeypot={honeypot}
                   onHoneypotChange={setHoneypot}
-                  onTokenChange={setTurnstileToken}
-                  resetKey={resetKey}
                 />
               </div>
 

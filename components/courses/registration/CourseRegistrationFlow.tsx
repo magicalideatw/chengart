@@ -90,14 +90,7 @@ export function CourseRegistrationFlow({
   const [selectedCoursePlanId, setSelectedCoursePlanId] = useState<string | null>(
     null,
   );
-  const {
-    honeypot,
-    setHoneypot,
-    turnstileToken,
-    setTurnstileToken,
-    resetKey,
-    resetTurnstile,
-  } = usePublicFormProtection();
+  const { honeypot, setHoneypot } = usePublicFormProtection();
   const router = useRouter();
 
   const usesSessions = plan.usesSessions;
@@ -365,7 +358,6 @@ export function CourseRegistrationFlow({
           },
           paymentMethod: activePaymentMethod,
           honeypot,
-          turnstileToken,
         });
 
         if (result.success) {
@@ -374,7 +366,6 @@ export function CourseRegistrationFlow({
         }
 
         setErrorMessage(result.error);
-        resetTurnstile();
       } finally {
         isSubmittingOrderRef.current = false;
       }
@@ -564,8 +555,6 @@ export function CourseRegistrationFlow({
                         <PublicFormProtection
                           honeypot={honeypot}
                           onHoneypotChange={setHoneypot}
-                          onTokenChange={setTurnstileToken}
-                          resetKey={resetKey}
                         />
                       </div>
 

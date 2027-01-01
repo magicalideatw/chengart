@@ -20,7 +20,6 @@ export async function submitSpaceRentalInquiry(
 ): Promise<SubmitSpaceRentalInquiryResult> {
   const guard = await guardPublicFormSubmission({
     honeypot: input.honeypot,
-    turnstileToken: input.turnstileToken,
     email: input.email,
     phone: input.phone,
   });

@@ -42,14 +42,7 @@ export function SpaceInquirySection() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const {
-    honeypot,
-    setHoneypot,
-    turnstileToken,
-    setTurnstileToken,
-    resetKey,
-    resetTurnstile,
-  } = usePublicFormProtection();
+  const { honeypot, setHoneypot } = usePublicFormProtection();
 
   const { inquiry, footerCta, pricing } = spaceRentalContent;
   const selectedPlan = pricing.plans.find((plan) => plan.id === planId);
@@ -105,12 +98,10 @@ export function SpaceInquirySection() {
         purpose,
         note,
         honeypot,
-        turnstileToken,
       });
 
       if (!result.success) {
         setError(result.error);
-        resetTurnstile();
         return;
       }
 
@@ -378,8 +369,6 @@ export function SpaceInquirySection() {
               <PublicFormProtection
                 honeypot={honeypot}
                 onHoneypotChange={setHoneypot}
-                onTokenChange={setTurnstileToken}
-                resetKey={resetKey}
               />
 
               {error ? (

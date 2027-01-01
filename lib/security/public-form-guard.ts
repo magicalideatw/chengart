@@ -2,11 +2,9 @@ import { headers } from "next/headers";
 import { isBlockedEmailDomain } from "@/lib/security/email-blacklist";
 import { isValidPublicPhone, PUBLIC_PHONE_ERROR } from "@/lib/security/phone";
 import { consumePublicFormRateLimit } from "@/lib/security/rate-limit";
-import { verifyTurnstileToken } from "@/lib/security/turnstile";
 
 export type PublicFormProtectionInput = {
   honeypot?: string;
-  turnstileToken?: string;
   email?: string;
   phone?: string;
 };
@@ -38,14 +36,6 @@ export async function guardPublicFormSubmission(
   const ip = await getRequestIp();
   if (!consumePublicFormRateLimit(ip)) {
     return { ok: false, error: "提交次數過多，請稍後再試" };
-  }
-
-  const turnstileOk = await verifyTurnstileToken(
-    input.turnstileToken ?? "",
-    ip,
-  );
-  if (!turnstileOk) {
-    return { ok: false, error: "請完成人機驗證" };
   }
 
   if (input.email && isBlockedEmailDomain(input.email)) {

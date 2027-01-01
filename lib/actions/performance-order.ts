@@ -99,7 +99,6 @@ export async function createPerformanceOrder(
 ): Promise<CreatePerformanceOrderResult> {
   const guard = await guardPublicFormSubmission({
     honeypot: input.honeypot,
-    turnstileToken: input.turnstileToken,
     email: input.email,
     phone: input.phone,
   });

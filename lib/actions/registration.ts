@@ -54,7 +54,6 @@ export async function submitRegistration(
 ): Promise<SubmitRegistrationResult> {
   const guard = await guardPublicFormSubmission({
     honeypot: input.honeypot,
-    turnstileToken: input.turnstileToken,
     email: input.formData?.email,
     phone: input.formData?.phone,
   });

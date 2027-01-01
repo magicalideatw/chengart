@@ -47,14 +47,7 @@ export function EventRegistrationForm({ event }: EventRegistrationFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const {
-    honeypot,
-    setHoneypot,
-    turnstileToken,
-    setTurnstileToken,
-    resetKey,
-    resetTurnstile,
-  } = usePublicFormProtection();
+  const { honeypot, setHoneypot } = usePublicFormProtection();
   const open = canRegister(event.status);
   const isAdult = isAdultEvent(event);
   const buttonText = event.registrationButtonText || "立即報名";
@@ -113,12 +106,10 @@ export function EventRegistrationForm({ event }: EventRegistrationFormProps) {
       const result = await submitEventRegistration({
         ...form,
         honeypot,
-        turnstileToken,
       });
 
       if (!result.success) {
         setError(result.error);
-        resetTurnstile();
         return;
       }
 
@@ -205,8 +196,6 @@ export function EventRegistrationForm({ event }: EventRegistrationFormProps) {
                   <PublicFormProtection
                     honeypot={honeypot}
                     onHoneypotChange={setHoneypot}
-                    onTokenChange={setTurnstileToken}
-                    resetKey={resetKey}
                   />
                 ) : null}
 

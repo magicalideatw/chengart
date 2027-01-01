@@ -72,14 +72,7 @@ export function PerformancePurchaseForm({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const {
-    honeypot,
-    setHoneypot,
-    turnstileToken,
-    setTurnstileToken,
-    resetKey,
-    resetTurnstile,
-  } = usePublicFormProtection();
+  const { honeypot, setHoneypot } = usePublicFormProtection();
 
   const selectedSession = useMemo(
     () => sessions.find((session) => session.id === selectedSessionId) ?? null,
@@ -205,12 +198,10 @@ export function PerformancePurchaseForm({
         sessionQuantity: usesSessionPurchase ? sessionQuantity : undefined,
         quantities: usesTicketPurchase ? quantities : undefined,
         honeypot,
-        turnstileToken,
       });
 
       if (!result.success) {
         setFormError(result.error);
-        resetTurnstile();
         return;
       }
 
@@ -480,8 +471,6 @@ export function PerformancePurchaseForm({
           <PublicFormProtection
             honeypot={honeypot}
             onHoneypotChange={setHoneypot}
-            onTokenChange={setTurnstileToken}
-            resetKey={resetKey}
           />
         </div>
       ) : null}
